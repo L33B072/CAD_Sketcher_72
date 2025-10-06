@@ -14,6 +14,7 @@ modules = [
     "add_point_3d",
     "add_line_3d",
     "add_workplane",
+    "add_workplane_unified",
     "add_sketch",
     "add_point_2d",
     "add_line_2d",

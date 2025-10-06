@@ -27,6 +27,29 @@ class VIEW3D_PT_sketcher_tools(VIEW3D_PT_sketcher_base):
 
         layout.separator()
 
+        # Workplanes
+        layout.label(text="Workplanes:")
+        col = layout.column(align=True)
+        col.operator(declarations.Operators.AddWorkPlaneUnified, text="Add Workplane (Menu)")
+        
+        # Quick access to standard planes
+        row = col.row(align=True)
+        op = row.operator("view3d.slvs_show_standard_workplane", text="XY")
+        op.plane = 'XY'
+        op = row.operator("view3d.slvs_show_standard_workplane", text="XZ") 
+        op.plane = 'XZ'
+        op = row.operator("view3d.slvs_show_standard_workplane", text="YZ")
+        op.plane = 'YZ'
+        
+        # Other workplane tools
+        col.operator(declarations.Operators.AddWorkPlaneFace, text="From Face")
+        col.operator(declarations.Operators.AddWorkPlane, text="Custom")
+        
+        col.separator()
+        col.operator(declarations.Operators.AddSketch, text="Add Sketch")
+
+        layout.separator()
+
         # Drawing
         layout.label(text="Drawing:")
         layout.prop(context.scene.sketcher, "use_construction")
