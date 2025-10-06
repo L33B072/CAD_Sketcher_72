@@ -69,6 +69,11 @@ def get_mesh_element(
 
     loc = obj_eval.matrix_world.inverted() @ loc
     me = obj_eval.data
+    
+    # Check if face_index is valid for the current mesh
+    if face_index < 0 or face_index >= len(me.polygons):
+        return None, None, None
+    
     polygon = me.polygons[face_index]
 
     def get_closest(deltas):
