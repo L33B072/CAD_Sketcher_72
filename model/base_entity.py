@@ -47,6 +47,9 @@ class SlvsGenericEntity:
     visible: BoolProperty(name="Visible", default=True, update=update_cb)
     origin: BoolProperty(name="Origin")
     construction: BoolProperty(name="Construction", update=tag_update)
+    traced: BoolProperty(name="Traced", default=False, update=update_cb)
+    trace_source_object: StringProperty(name="Source Object", default="")
+    trace_source_element: IntProperty(name="Source Element Index", default=-1)
     props = ()
     dirty: BoolProperty(name="Needs Update", default=True, options={"SKIP_SAVE"})
 
@@ -189,6 +192,7 @@ class SlvsGenericEntity:
         highlight = self.is_highlight()
         fixed = self.fixed
         origin = self.origin
+        traced = self.traced
 
         if not active:
             if highlight:
@@ -204,6 +208,9 @@ class SlvsGenericEntity:
         elif highlight:
             return ts.entity.highlight
 
+        # Traced entities get special color (takes precedence over fixed)
+        if traced:
+            return ts.entity.traced
         if fixed and not origin:
             return ts.entity.fixed
         return ts.entity.default

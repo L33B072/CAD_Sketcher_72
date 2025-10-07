@@ -79,6 +79,8 @@ class VIEW3D_PT_sketcher(VIEW3D_PT_sketcher_base):
                 layout.prop(sketch, "curve_resolution")
             if sketch.convert_type != "NONE":
                 layout.prop(sketch, "fill_shape")
+                if sketch.fill_shape:
+                    layout.prop(sketch, "union_overlaps")
 
             layout.operator(
                 declarations.Operators.DeleteEntity,

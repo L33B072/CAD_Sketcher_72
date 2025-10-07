@@ -76,6 +76,15 @@ class ThemeSettingsEntity(PropertyGroup):
         max=1.0,
         update=update,
     )
+    traced: FloatVectorProperty(
+        name="Traced/Linked",
+        subtype="COLOR",
+        default=(0.4, 0.8, 1.0, 0.8),  # Light blue to indicate linked/traced geometry
+        size=4,
+        min=0.0,
+        max=1.0,
+        update=update,
+    )
 
 
 class ThemeSettingsConstraint(PropertyGroup):

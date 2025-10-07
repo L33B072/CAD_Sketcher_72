@@ -63,9 +63,11 @@ def unregister_handlers():
 
 def _setup_builtin_handlers():
     from .versioning import write_addon_version, do_versioning
+    from .trace_handlers import update_traced_entities
 
     add_builtin_handler("version_update", do_versioning)
     add_builtin_handler("save_pre", write_addon_version)
+    add_builtin_handler("depsgraph_update_post", update_traced_entities)
 
 
 def register():

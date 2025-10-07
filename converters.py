@@ -17,6 +17,8 @@ class BezierConverter(EntityWalker):
         super().__init__(scene, sketch)
 
     def to_bezier(self, curve_data):
+        # Always use FRONT for consistent curve behavior
+        # The union_overlaps fix will be handled at the mesh level instead
         curve_data.fill_mode = "FRONT" if self.sketch.fill_shape else "NONE"
 
         for spline_path in self.paths:
@@ -77,13 +79,39 @@ class BezierConverter(EntityWalker):
                 index += sub_segment_count
 
 
-def mesh_from_temporary(mesh: Mesh, name: str, existing_mesh: Union[bool, None] = None):
+def mesh_from_temporary(mesh: Mesh, name: str, existing_mesh: Union[bool, None] = None, union_overlaps: bool = False):
     bm = bmesh.new()
     bm.from_mesh(mesh)
 
     bmesh.ops.dissolve_limit(
         bm, angle_limit=math.radians(0.1), verts=bm.verts, edges=bm.edges
     )
+    
+    # Clean up mesh if union_overlaps was used
+    if union_overlaps:
+        try:
+            # The BOTH fill mode might create overlapping faces or weird geometry
+            # Clean it up to get proper separate faces
+            if bm.faces:
+                # Remove duplicate faces and overlapping geometry
+                bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+                
+                # Remove any degenerate faces
+                bad_faces = [f for f in bm.faces if f.calc_area() < 1e-6]
+                if bad_faces:
+                    bmesh.ops.delete(bm, geom=bad_faces, context='FACES')
+                
+                # Ensure consistent normals
+                if bm.faces:
+                    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+                    
+                logger.debug(f"Cleaned up mesh: {len(bm.faces)} faces remaining")
+            else:
+                logger.warning("No faces created with union_overlaps mode")
+                
+        except Exception as e:
+            logger.warning(f"Error cleaning up overlapping geometry: {e}")
+            # Continue with original mesh if cleanup fails
 
     if existing_mesh:
         existing_mesh.clear_geometry()
@@ -154,14 +182,31 @@ def update_convertor_geometry(scene: Scene, sketch=None):
             for spline in sketch.target_curve_object.data.splines:
                 spline.resolution_u = sketch.curve_resolution
 
-            # Create mesh data
-            temp_mesh = sketch.target_curve_object.to_mesh()
+            # Check if we need to apply the overlapping fix
+            union_fix = hasattr(sketch, 'union_overlaps') and sketch.union_overlaps
+            
+            if union_fix:
+                # For overlapping geometry, we need to change the curve fill mode
+                # to avoid the even-odd rule that creates holes
+                original_fill_mode = sketch.target_curve_object.data.fill_mode
+                sketch.target_curve_object.data.fill_mode = "BOTH"
+                
+                # Create mesh data with modified fill mode
+                temp_mesh = sketch.target_curve_object.to_mesh()
+                
+                # Restore original fill mode
+                sketch.target_curve_object.data.fill_mode = original_fill_mode
+            else:
+                # Use standard conversion
+                temp_mesh = sketch.target_curve_object.to_mesh()
+            
             mesh = mesh_from_temporary(
                 temp_mesh,
                 name,
                 existing_mesh=(
                     sketch.target_object.data if sketch.target_object else None
                 ),
+                union_overlaps=union_fix
             )
             sketch.target_curve_object.to_mesh_clear()
 

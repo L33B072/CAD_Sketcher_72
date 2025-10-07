@@ -47,6 +47,11 @@ class SlvsSketch(SlvsGenericEntity, PropertyGroup):
         description="Fill the resulting shape if it's closed",
         default=True,
     )
+    union_overlaps: BoolProperty(
+        name="Create Separate Faces",
+        description="Create individual faces for each enclosed region (overlap areas become separate faces)",
+        default=True,
+    )
     solver_state: EnumProperty(
         name="Solver Status", items=global_data.solver_state_items
     )

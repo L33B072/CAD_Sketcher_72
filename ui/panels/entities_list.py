@@ -49,6 +49,10 @@ class VIEW3D_PT_sketcher_entities(VIEW3D_PT_sketcher_base):
                 icon=("HIDE_OFF" if e.visible else "HIDE_ON"),
                 emboss=False,
             )
+            
+            # Traced indicator
+            if hasattr(e, 'traced') and e.traced:
+                row.label(text="", icon="LINKED", icon_value=0)
 
             row.prop(e, "name", text="")
 
@@ -72,6 +76,13 @@ class VIEW3D_PT_sketcher_entities(VIEW3D_PT_sketcher_base):
             )
             props.index = e.slvs_index
             props.highlight_hover = True
+
+            # Traced info (show source information for traced entities)
+            if hasattr(e, 'traced') and e.traced and e.trace_source_object:
+                row_trace = col.row()
+                row_trace.alignment = "RIGHT"
+                row_trace.scale_y = 0.7
+                row_trace.label(text=f"Traced from: {e.trace_source_object}[{e.trace_source_element}]", icon="LINKED")
 
             # Props
             if e.props:
