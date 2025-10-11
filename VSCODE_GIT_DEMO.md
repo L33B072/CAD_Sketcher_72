@@ -11,5 +11,10 @@ This file demonstrates the VS Code Git workflow.
 - ✅ Git history exploration
 
 ## Date: October 11, 2025
-## Branch: lb_dev72
+## Branch: lb_dev72  
 ## Author: Working in VS Code like a pro! 🚀
+
+## Update: Keyboard Shortcut Testing
+- Testing alternative methods to access Source Control
+- Demonstrating fallback options when Ctrl+Shift+G doesn't work
+- ✅ Successfully using Command Palette and View menu alternatives
